@@ -32,6 +32,9 @@ _LIGHTWEIGHT_MIGRATIONS = [
     "ALTER TABLE bookings ADD COLUMN IF NOT EXISTS access_pass_id INTEGER",
     "ALTER TABLE academy_videos ADD COLUMN IF NOT EXISTS unlimited_only BOOLEAN NOT NULL DEFAULT FALSE",
     "ALTER TABLE bookings ADD COLUMN IF NOT EXISTS checked_in_at TIMESTAMPTZ",
+    "ALTER TABLE access_passes ADD COLUMN IF NOT EXISTS course_id INTEGER",
+    "ALTER TABLE access_passes ADD COLUMN IF NOT EXISTS guest_name VARCHAR",
+    "CREATE INDEX IF NOT EXISTS ix_access_passes_course_id ON access_passes (course_id)",
 ]
 
 

@@ -10,6 +10,7 @@ from app.database import get_db
 from app.models.access_pass import (
     MULTI_ENTRY_PASSES,
     PACK_PASS,
+    TRIAL_PASS,
     TWO_PER_WEEK_PASSES,
     AccessPass,
 )
@@ -48,19 +49,8 @@ def _waitlist_position(booking: Booking, db: Session) -> int | None:
     return ahead + 1
 
 
-def _confirmed_count(course_id: int, db: Session) -> int:
-    return (
-        db.query(Booking)
-        .filter(
-            Booking.course_id == course_id,
-            Booking.status == BookingStatus.confirmed,
-        )
-        .count()
-    )
-
-
 def _spots_available(course: Course, db: Session) -> int:
-    return max(0, course.max_capacity - _confirmed_count(course.id, db))
+    return max(0, course.max_capacity - waitlist_service.confirmed_count(course.id, db))
 
 
 def _enrich_course(course: Course | None, db: Session) -> CourseOut | None:
@@ -221,7 +211,7 @@ def create_booking(
 
     status = (
         BookingStatus.confirmed
-        if _confirmed_count(data.course_id, db) < course.max_capacity
+        if waitlist_service.confirmed_count(data.course_id, db) < course.max_capacity
         else BookingStatus.waitlist
     )
 
@@ -302,15 +292,30 @@ def course_bookings(
         .order_by(Booking.booked_at)
         .all()
     )
-    # Confirmés d'abord, puis liste d'attente (dans l'ordre d'arrivée).
-    rows.sort(key=lambda bm: bm[0].status != BookingStatus.confirmed)
-    return [
-        ParticipantOut(
+    participants = [
+        (b.status != BookingStatus.confirmed, b.booked_at, ParticipantOut(
             first_name=m.first_name,
             last_name=m.last_name,
             avatar_url=m.avatar_url,
             status=b.status,
             checked_in=b.checked_in_at is not None,
-        )
+        ))
         for b, m in rows
     ]
+    # Cours d'essai (Google Form, sans compte) : affichés parmi les confirmés.
+    trials = (
+        db.query(AccessPass)
+        .filter(AccessPass.course_id == course_id, AccessPass.pass_type == TRIAL_PASS)
+        .all()
+    )
+    for p in trials:
+        first, _, last = (p.guest_name or p.email).partition(" ")
+        participants.append((False, p.created_at, ParticipantOut(
+            first_name=first,
+            last_name=f"{last} (cours d'essai)".strip(),
+            status=BookingStatus.confirmed,
+            checked_in=p.consumed_at is not None,
+        )))
+    # Confirmés d'abord, puis liste d'attente (dans l'ordre d'arrivée).
+    participants.sort(key=lambda t: t[:2])
+    return [p for _, _, p in participants]

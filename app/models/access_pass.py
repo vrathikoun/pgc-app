@@ -28,6 +28,10 @@ UNLIMITED_PASSES = {"month_unlimited", "year_unlimited", "ten_months_unlimited"}
 # jamais au scan — le décompte ne dépend pas de la présence d'un coach à l'accueil.
 PACK_PASS = "pack"
 
+# Cours d'essai (Google Form, sans compte) : une place sur un cours précis,
+# QR envoyé par email, consommé au scan. Payé à l'accueil, jamais dans l'app.
+TRIAL_PASS = "trial"
+
 
 class AccessPass(Base):
     __tablename__ = "access_passes"
@@ -44,6 +48,11 @@ class AccessPass(Base):
 
     # Carnets uniquement : cours restants. NULL pour les autres types de pass.
     credits_remaining = Column(Integer, nullable=True)
+
+    # Cours d'essai uniquement : cours réservé et nom saisi dans le formulaire.
+    # Sans clé étrangère : supprimer un cours ne doit pas échouer à cause d'un essai.
+    course_id = Column(Integer, nullable=True, index=True)
+    guest_name = Column(String, nullable=True)
 
     expires_at = Column(DateTime(timezone=True), nullable=False)
     consumed_at = Column(DateTime(timezone=True), nullable=True)

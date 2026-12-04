@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from jose import JWTError, jwt
@@ -30,6 +30,16 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     )
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+
+
+def guest_qr_url(pass_id: int, expires_at: datetime) -> str:
+    """Lien de l'image QR d'un pass invité (open mat, cours d'essai), valable
+    jusqu'à l'expiration du pass — à mettre dans l'email, aucun compte requis."""
+    token = create_access_token(
+        {"scope": "guest_pass", "pass": pass_id},
+        expires_delta=expires_at - datetime.now(timezone.utc),
+    )
+    return f"{settings.PUBLIC_API_URL.rstrip('/')}/access/guest-qr/{token}"
 
 
 def decode_access_token(token: str) -> Optional[dict]:

@@ -47,15 +47,7 @@ class BulkCourseDeleteRequest(BaseModel):
 
 
 def _spots_available(course: Course, db: Session) -> int:
-    booked = (
-        db.query(Booking)
-        .filter(
-            Booking.course_id == course.id,
-            Booking.status == BookingStatus.confirmed,
-        )
-        .count()
-    )
-    return max(0, course.max_capacity - booked)
+    return max(0, course.max_capacity - waitlist_service.confirmed_count(course.id, db))
 
 
 def _enrich(course: Course, db: Session) -> CourseOut:

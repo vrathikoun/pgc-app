@@ -14,14 +14,16 @@ from typing import List
 
 from sqlalchemy.orm import Session
 
+from app.models.access_pass import TRIAL_PASS, AccessPass
 from app.models.booking import Booking, BookingStatus
 from app.models.course import Course
 from app.models.member import Member
 from app.services import notification_service
 
 
-def _confirmed_count(course_id: int, db: Session) -> int:
-    return (
+def confirmed_count(course_id: int, db: Session) -> int:
+    """Places occupées : réservations confirmées + cours d'essai sur ce cours."""
+    bookings = (
         db.query(Booking)
         .filter(
             Booking.course_id == course_id,
@@ -29,6 +31,12 @@ def _confirmed_count(course_id: int, db: Session) -> int:
         )
         .count()
     )
+    trials = (
+        db.query(AccessPass)
+        .filter(AccessPass.course_id == course_id, AccessPass.pass_type == TRIAL_PASS)
+        .count()
+    )
+    return bookings + trials
 
 
 def promote_waitlist(course: Course, db: Session) -> List[Member]:
@@ -36,7 +44,7 @@ def promote_waitlist(course: Course, db: Session) -> List[Member]:
 
     Retourne la liste des membres promus (vide si aucune place / personne en attente).
     """
-    free_spots = course.max_capacity - _confirmed_count(course.id, db)
+    free_spots = course.max_capacity - confirmed_count(course.id, db)
     if free_spots <= 0:
         return []
 

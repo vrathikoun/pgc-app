@@ -562,14 +562,9 @@ def _safe_send_pack(access_pass, db: Session) -> None:
 def _safe_send_open_mat_pass(access_pass) -> None:
     """Email du QR invité — un échec SMTP ne doit pas casser le webhook."""
     try:
-        from app.core.security import create_access_token
+        from app.core.security import guest_qr_url
 
-        remaining = access_pass.expires_at - datetime.now(timezone.utc)
-        token = create_access_token(
-            {"scope": "guest_pass", "pass": access_pass.id},
-            expires_delta=remaining,
-        )
-        qr_url = f"{settings.PUBLIC_API_URL.rstrip('/')}/access/guest-qr/{token}"
+        qr_url = guest_qr_url(access_pass.id, access_pass.expires_at)
         email_service.send_open_mat_pass(
             access_pass.email, qr_url, f"{access_pass.expires_at:%d/%m/%Y}"
         )

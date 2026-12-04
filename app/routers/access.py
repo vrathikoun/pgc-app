@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.security import create_access_token, decode_access_token
 from app.core.timezone import PARIS, fmt_paris, now_paris
 from app.database import get_db
-from app.models.access_pass import MULTI_ENTRY_PASSES, PACK_PASS, AccessPass
+from app.models.access_pass import MULTI_ENTRY_PASSES, PACK_PASS, TRIAL_PASS, AccessPass
 from app.models.booking import Booking, BookingStatus
 from app.models.course import Course
 from app.models.member import Member, MemberRole
@@ -193,15 +193,21 @@ def _verify_guest_pass(pass_id: int, db: Session) -> "AccessVerifyOut":
     """Scan d'un QR invité : consomme le pass à la première entrée."""
     now = datetime.now(timezone.utc)
     p = db.query(AccessPass).filter(AccessPass.id == pass_id).first()
+    trial = p is not None and p.pass_type == TRIAL_PASS
 
     def out(allowed: bool, reason: str) -> AccessVerifyOut:
+        if trial:
+            first, _, last = (p.guest_name or "Invité").partition(" ")
+            last, plan = f"{last} (cours d'essai)".strip(), "cours d'essai"
+        else:
+            first, last, plan = "Invité open mat", p.email if p else "?", "open mat"
         return AccessVerifyOut(
             allowed=allowed,
             member_id=0,
-            first_name="Invité open mat",
-            last_name=p.email if p else "?",
+            first_name=first,
+            last_name=last,
             subscription_status="invité",
-            subscription_plan="open mat",
+            subscription_plan=plan,
             reason=reason,
             today_bookings=[],
         )
@@ -213,6 +219,8 @@ def _verify_guest_pass(pass_id: int, db: Session) -> "AccessVerifyOut":
     if p.consumed_at is None:
         p.consumed_at = now
         db.commit()
+        if trial:
+            return out(True, "Cours d'essai validé — à régler à l'accueil")
         return out(True, "Pass open mat validé — bonne session !")
     if now - p.consumed_at < timedelta(hours=4):
         return out(True, "Pass déjà validé (< 4 h) — re-scan toléré")

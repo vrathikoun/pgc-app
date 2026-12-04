@@ -21,6 +21,7 @@ from app.routers import (
     notifications,
     tasks,
     access,
+    trials,
 )
 
 # Crée toutes les tables au démarrage, puis applique les petites migrations.
@@ -94,6 +95,7 @@ app.include_router(academy.router)
 app.include_router(notifications.router)
 app.include_router(tasks.router)
 app.include_router(access.router)
+app.include_router(trials.router)
 
 
 @app.get("/", tags=["Health"])

@@ -11,6 +11,7 @@ Configure dans .env :
     EMAIL_FROM=noreply@tonclub.com
 """
 import smtplib
+from html import escape
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
@@ -197,6 +198,48 @@ def send_open_mat_pass(email: str, qr_url: str, valid_until: str) -> None:
         <a href="{settings.PLAY_STORE_URL}">Android</a> ·
         <a href="{settings.SIGNUP_URL}">application web</a></p>
         <p>À dimanche sur les tatamis 💪</p>
+        """,
+    )
+
+
+def send_trial_confirmed(
+    first_name: str, email: str, course_name: str, start_time: str, qr_url: str
+) -> None:
+    """Cours d'essai réservé via le Google Form : QR d'entrée, paiement à l'accueil."""
+    _send(
+        to=email,
+        subject=f"Cours d'essai confirmé — {course_name}",
+        html=f"""
+        <h2>Ton cours d'essai est réservé ✅</h2>
+        <p>Bonjour {escape(first_name)},</p>
+        <ul>
+            <li><strong>Cours :</strong> {course_name}</li>
+            <li><strong>Date :</strong> {start_time}</li>
+        </ul>
+        <p>Présente ce QR code à l'accueil en arrivant :</p>
+        <p style="text-align:center;margin:20px 0">
+          <img src="{qr_url}" alt="QR cours d'essai" width="220" height="220"
+               style="background:#ffffff;padding:12px;border-radius:12px" />
+        </p>
+        <p>Le cours d'essai se règle <b>sur place, à l'accueil</b>.</p>
+        <p>À très vite sur les tatamis 💪</p>
+        """,
+    )
+
+
+def send_trial_refused(first_name: str, email: str, reason: str, form_url: str) -> None:
+    """Demande de cours d'essai non retenue (complet, fermé, essai déjà fait)."""
+    retry = (
+        f'<p><a href="{form_url}">Choisir un autre créneau</a></p>' if form_url else ""
+    )
+    _send(
+        to=email,
+        subject="Ton cours d'essai PGC",
+        html=f"""
+        <h2>Réservation non confirmée</h2>
+        <p>Bonjour {escape(first_name)},</p>
+        <p>{reason}</p>
+        {retry}
         """,
     )
 
