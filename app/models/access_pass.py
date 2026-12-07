@@ -16,10 +16,17 @@ MULTI_ENTRY_PASSES = {
     "year_unlimited": "annuel illimité",
     "year_two_per_week": "annuel 2 cours/sem",
     "ten_months_unlimited": "10 mois illimité",
+    "eight_months_two_per_week": "8 mois 2 cours/sem",
+    "five_months_two_per_week": "5 mois 2 cours/sem",
 }
 
 # Pass qui plafonnent à 2 cours par semaine.
-TWO_PER_WEEK_PASSES = {"month_two_per_week", "year_two_per_week"}
+TWO_PER_WEEK_PASSES = {
+    "month_two_per_week",
+    "year_two_per_week",
+    "eight_months_two_per_week",
+    "five_months_two_per_week",
+}
 
 # Pass donnant un accès illimité (par opposition aux formules 2 cours/semaine).
 UNLIMITED_PASSES = {"month_unlimited", "year_unlimited", "ten_months_unlimited"}

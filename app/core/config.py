@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     PRICE_TEN_MONTHS_UNLIMITED_CENTS: int = 90000   # 900 €
     TEN_MONTHS_VALIDITY_DAYS: int = 305
 
+    # 2 cours/semaine payés d'avance pour 8 mois ou 5 mois.
+    PRICE_EIGHT_MONTHS_TWO_PER_WEEK_CENTS: int = 52000   # 520 €
+    EIGHT_MONTHS_VALIDITY_DAYS: int = 244
+    PRICE_FIVE_MONTHS_TWO_PER_WEEK_CENTS: int = 32500    # 325 €
+    FIVE_MONTHS_VALIDITY_DAYS: int = 153
+
     # Tarifs qui n'ouvrent AUCUN droit dans l'app : stages, camps,
     # régularisations. Identifiés par leur référence Stripe et non par leur
     # montant, car deux produits peuvent partager un prix (le camp à 100 €

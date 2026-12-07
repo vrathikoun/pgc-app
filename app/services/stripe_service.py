@@ -409,6 +409,14 @@ def _pass_for_amount(amount):
             "ten_months_unlimited",
             settings.TEN_MONTHS_VALIDITY_DAYS,
         ),
+        settings.PRICE_EIGHT_MONTHS_TWO_PER_WEEK_CENTS: (
+            "eight_months_two_per_week",
+            settings.EIGHT_MONTHS_VALIDITY_DAYS,
+        ),
+        settings.PRICE_FIVE_MONTHS_TWO_PER_WEEK_CENTS: (
+            "five_months_two_per_week",
+            settings.FIVE_MONTHS_VALIDITY_DAYS,
+        ),
         settings.PRICE_YEAR_UNLIMITED_CENTS: (
             "year_unlimited",
             settings.YEAR_PASS_VALIDITY_DAYS,

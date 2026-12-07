@@ -29,6 +29,11 @@ def test_pass_dix_mois():
     assert _pass_for_amount(90000) == ("ten_months_unlimited", 305, None)
 
 
+def test_pass_huit_mois():
+    assert _pass_for_amount(52000) == ("eight_months_two_per_week", 244, None)
+    assert _pass_for_amount(32500) == ("five_months_two_per_week", 153, None)
+
+
 def test_carnets():
     # Carnets : validité 1 an, crédits = nombre de cours achetés.
     assert _pass_for_amount(2500) == ("pack", 365, 1)
@@ -44,4 +49,5 @@ if __name__ == "__main__":
     test_pass_for_amount()
     test_carnets()
     test_pass_dix_mois()
+    test_pass_huit_mois()
     print("✅ mapping des tarifs et carnets OK")
