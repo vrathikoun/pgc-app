@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:pgc_app/models/course_pack.dart';
 import 'package:pgc_app/providers/auth_provider.dart';
 import 'package:pgc_app/theme/app_theme.dart';
 import 'package:pgc_app/widgets/avatar_picker.dart';
@@ -16,6 +17,24 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _uploading = false;
   bool _deleting = false;
+  // Carnets de cours : rechargés à chaque ouverture du profil, le solde
+  // bougeant à chaque réservation et annulation.
+  List<CoursePack> _packs = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPacks();
+  }
+
+  Future<void> _loadPacks() async {
+    try {
+      final packs = await context.read<AuthProvider>().api.getMyPacks();
+      if (mounted) setState(() => _packs = packs);
+    } catch (_) {
+      // Pas de solde affiché plutôt qu'un profil en erreur.
+    }
+  }
 
   Future<void> _editEmergencyContact() async {
     final auth = context.read<AuthProvider>();
@@ -177,6 +196,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   value: _planLabel(member.subscriptionPlan),
                   valueColor: AppColors.gold,
                 ),
+                if (_packs.isNotEmpty) ...[
+                  _Sep(),
+                  _PackRow(packs: _packs),
+                ],
                 _Sep(),
                 _InfoRow(
                   icon: Icons.shield,
@@ -477,6 +500,44 @@ class _InfoRow extends StatelessWidget {
                     color: valueColor ?? AppColors.text,
                     fontWeight: FontWeight.w700,
                     fontSize: 14)),
+          ],
+        ),
+      );
+}
+
+/// Solde du carnet : total des cours restants et leur date de validité.
+class _PackRow extends StatelessWidget {
+  final List<CoursePack> packs;
+  const _PackRow({required this.packs});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.confirmation_number,
+                    color: AppColors.gold, size: 20),
+                const SizedBox(width: 14),
+                const Text('Cours restants',
+                    style: TextStyle(color: AppColors.muted, fontSize: 13)),
+                const Spacer(),
+                Text('${packCreditsTotal(packs)}',
+                    style: const TextStyle(
+                        color: AppColors.gold,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 18)),
+              ],
+            ),
+            for (final line in packExpiryLines(packs))
+              Padding(
+                padding: const EdgeInsets.only(left: 34, top: 4),
+                child: Text(line,
+                    style:
+                        const TextStyle(color: AppColors.muted, fontSize: 12)),
+              ),
           ],
         ),
       );

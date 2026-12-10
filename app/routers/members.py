@@ -1,6 +1,7 @@
 import base64
 import io
 import time
+from datetime import datetime, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.security import decode_access_token
 from app.database import get_db
+from app.models.access_pass import PACK_PASS, AccessPass
 from app.models.member import Member, MemberRole
 from app.models.member_avatar import MemberAvatar
 from app.schemas.member_schema import (
@@ -18,6 +20,7 @@ from app.schemas.member_schema import (
     MemberAdminRoleUpdate,
     MemberOut,
     MemberUpdate,
+    PackOut,
 )
 
 router = APIRouter(prefix="/members", tags=["Members"])
@@ -112,6 +115,36 @@ def require_admin(current: Member = Depends(get_current_member)) -> Member:
 @router.get("/me", response_model=MemberOut)
 def get_me(current: Member = Depends(get_current_member)):
     return current
+
+
+@router.get("/me/packs", response_model=List[PackOut])
+def get_my_packs(
+    current: Member = Depends(get_current_member),
+    db: Session = Depends(get_db),
+):
+    """Carnets non expirés du membre, celui qui expire le premier en tête.
+
+    Liés par email comme à la réservation (achat possible avant la création du
+    compte). Un carnet épuisé reste listé tant qu'il n'a pas expiré : le profil
+    affiche alors 0 cours restant.
+    """
+    packs = (
+        db.query(AccessPass)
+        .filter(
+            AccessPass.email == current.email,
+            AccessPass.pass_type == PACK_PASS,
+            AccessPass.expires_at > datetime.now(timezone.utc),
+        )
+        .order_by(AccessPass.expires_at.asc())
+        .all()
+    )
+    return [
+        PackOut(
+            credits_remaining=max(p.credits_remaining or 0, 0),
+            expires_at=p.expires_at,
+        )
+        for p in packs
+    ]
 
 
 @router.put("/me", response_model=MemberOut)

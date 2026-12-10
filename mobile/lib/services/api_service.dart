@@ -5,6 +5,7 @@ import 'package:pgc_app/config/api_config.dart';
 import 'package:pgc_app/models/academy_video.dart';
 import 'package:pgc_app/models/booking.dart';
 import 'package:pgc_app/models/course.dart';
+import 'package:pgc_app/models/course_pack.dart';
 import 'package:pgc_app/models/member.dart';
 
 class ApiException implements Exception {
@@ -145,6 +146,20 @@ class ApiService {
     }
 
     return Member.fromJson(data);
+  }
+
+  /// Carnets de cours valides du membre, celui qui expire le premier en tête.
+  Future<List<CoursePack>> getMyPacks() async {
+    final res = await _Http.get(Uri.parse(ApiConfig.myPacks), headers: _headers);
+    _checkStatus(res);
+    final data = _parseBody(res);
+    if (data is! List) {
+      throw ApiException('Réponse serveur invalide');
+    }
+    return data
+        .whereType<Map>()
+        .map((e) => CoursePack.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
   }
 
   Future<Member> updateMe({

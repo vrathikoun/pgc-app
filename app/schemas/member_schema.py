@@ -69,6 +69,13 @@ class MemberOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class PackOut(BaseModel):
+    """Carnet de cours en cours de validité, affiché au profil."""
+
+    credits_remaining: int
+    expires_at: datetime
+
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str

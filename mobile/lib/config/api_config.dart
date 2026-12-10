@@ -5,6 +5,7 @@ class ApiConfig {
   static const String register = '$baseUrl/auth/register';
 
   static const String me = '$baseUrl/members/me';
+  static const String myPacks = '$baseUrl/members/me/packs';
   static const String coaches = '$baseUrl/members/coaches';
 
   static const String members = '$baseUrl/members/';
