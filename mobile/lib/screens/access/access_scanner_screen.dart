@@ -7,6 +7,17 @@ import 'package:pgc_app/providers/auth_provider.dart';
 import 'package:pgc_app/services/api_service.dart';
 import 'package:pgc_app/theme/app_theme.dart';
 
+/// Part du petit côté de l'image caméra qui est décodée. Le reste de l'image
+/// est ignoré : avec 0,5 (défaut de flutter_zxing), un QR cadré dans le
+/// carré doré débordait de la zone lue et rien ne se passait.
+const double kScanCropPercent = 0.8;
+
+/// Carré doré, en part du petit côté de la zone du scanner. L'aperçu couvre
+/// cette zone, donc le petit côté de l'image en couvre au moins le petit
+/// côté : tant que cette valeur reste sous [kScanCropPercent], le carré est
+/// entièrement lu.
+const double kScanBoxFraction = 0.7;
+
 /// Scanner d'accès (accueil, réservé au staff coach/admin).
 /// Scanne le QR d'un membre et affiche en grand si l'accès est autorisé,
 /// avec son nom et le motif — le statut est vérifié en direct côté serveur.
@@ -68,11 +79,15 @@ class _AccessScannerScreenState extends State<AccessScannerScreen> {
           : ReaderWidget(
               onScan: _onScan,
               codeFormat: Format.qrCode,
+              cropPercent: kScanCropPercent,
+              // Pause de 0,2 s entre deux analyses au lieu de 1 s : 3 à 4
+              // images par seconde, plus de chances d'en avoir une nette.
+              scanDelay: const Duration(milliseconds: 200),
               showGallery: false,
               showToggleCamera: false,
               showScannerOverlay: true,
               scannerOverlay: const ScannerOverlayBorder(
-                  borderColor: AppColors.gold, cutOutSize: 260),
+                  borderColor: AppColors.gold, cutOutSize: kScanBoxFraction),
               loading: const DecoratedBox(
                 decoration: BoxDecoration(color: AppColors.bg),
                 child: Center(

@@ -42,6 +42,11 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^3.0.0
   flutter_launcher_icons: ^0.13.1
+  # Test d'intégration du scanner uniquement : versions imposées par
+  # flutter_zxing et qr_flutter.
+  camera: any
+  camera_platform_interface: any
+  qr: any
 
 flutter:
   # Le projet iOS est géré via CocoaPods (Podfile) — on désactive la
